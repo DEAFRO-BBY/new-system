@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Red Pulse - Blood Donation Management System</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for premium analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+
+
+
+  <!-- Main App Layout (hidden when not logged in) -->
+  <div id="app-container" class="app-container hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon"></div>
+          <span class="logo-text">Red Pulse</span>
+        </div>
+        <button id="sidebar-close" class="mobile-only-btn"><i data-lucide="x"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a href="#" class="nav-item active" data-target="dashboard">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="donors">
+              <i data-lucide="users"></i>
+              <span>Donors</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="find-blood">
+              <i data-lucide="search"></i>
+              <span>Find Blood</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="donate-blood">
+              <i data-lucide="heart-handshake"></i>
+              <span>Donate Blood</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="blood-request">
+              <i data-lucide="git-pull-request"></i>
+              <span>Blood Requests</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="blood-stock">
+              <i data-lucide="droplet"></i>
+              <span>Blood Stock</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="hospitals">
+              <i data-lucide="map-pin"></i>
+              <span>Hospital Locations</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="reports">
+              <i data-lucide="bar-chart-3"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-target="about">
+              <i data-lucide="info"></i>
+              <span>About Red Pulse</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="nav-item" data-target="profile">
+          <div class="user-avatar" id="nav-avatar">D</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Loading...</span>
+            <span class="user-role" id="nav-user-role">Donor</span>
+          </div>
+        </a>
+        <button id="logout-btn" class="logout-btn" title="Logout">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top header bar -->
+      <header class="content-header">
+        <div class="header-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn"><i data-lucide="menu"></i></button>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+        </div>
+        <div class="header-right">
+          <div class="quick-status">
+            <span class="pulse-indicator"></span>
+            <span class="status-text" id="db-connection-status">Mock Database Active</span>
+          </div>
+          <div class="notification-bell" id="notification-bell">
+            <i data-lucide="bell"></i>
+            <span class="badge hidden" id="notification-count">0</span>
+            <!-- Notifications Dropdown -->
+            <div class="notifications-dropdown hidden" id="notifications-dropdown">
+              <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button id="clear-notifications">Clear All</button>
+              </div>
+              <div class="notifications-list" id="notifications-list">
+                <div class="no-notifications">No new updates</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-body">
+        
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboard-view" class="view-section">
+          <!-- Top role-specific stats cards banner -->
+          <div class="stats-grid" id="dashboard-stats">
+            <!-- Dynamic stats card here -->
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Primary Column -->
+            <div class="dashboard-main-col">
+              <!-- Urgent Blood Requests -->
+              <div class="glass-card dashboard-card">
+                <div class="card-header">
+                  <h2>Urgent Blood Requests</h2>
+                  <span class="pill pill-danger">Critical</span>
+                </div>
+                <div class="card-content">
+                  <div class="urgent-requests-list" id="urgent-requests-list">
+                    <!-- Dynamic Urgent Requests -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Donations Progress & Target -->
+              <div class="glass-card dashboard-card">
+                <div class="card-header">
+                  <h2>Donation Trends & Monthly Target</h2>
+                  <div class="graph-legend">
+                    <span class="legend-item"><span class="legend-dot target"></span>Target</span>
+                    <span class="legend-item"><span class="legend-dot actual"></span>Actual</span>
+                  </div>
+                </div>
+                <div class="card-content">
+                  <div class="chart-container">
+                    <canvas id="dashboard-trend-chart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Secondary Column -->
+            <div class="dashboard-side-col">
+              <!-- Stock Levels at a Glance -->
+              <div class="glass-card dashboard-card">
+                <div class="card-header">
+                  <h2>Stock Levels (All Centers)</h2>
+                  <a href="#" class="text-link" id="view-all-stock-link">View Details</a>
+                </div>
+                <div class="card-content">
+                  <div class="stock-summary-grid" id="dashboard-stock-summary">
+                    <!-- Mini Blood Drops Stock View -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Action Panel -->
+              <div class="glass-card dashboard-card action-panel-card">
+                <div class="card-header">
+                  <h2>Quick Actions</h2>
+                </div>
+                <div class="card-content quick-actions-content" id="quick-actions-panel">
+                  <!-- Actions based on role -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DONORS VIEW -->
+        <section id="donors-view" class="view-section hidden">
+          <div class="glass-card table-card">
+            <div class="card-header table-actions">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="donor-search" placeholder="Search by name, location, or blood type...">
+              </div>
+              <div class="filter-group">
+                <select id="donor-filter-blood">
+                  <option value="">All Blood Types</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+                <select id="donor-filter-status">
+                  <option value="">All Statuses</option>
+                  <option value="available">Available Now</option>
+                  <option value="recent">Donated Recently</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-content table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Donor Name</th>
+                    <th>Blood Group</th>
+                    <th>Location</th>
+                    <th>Contact</th>
+                    <th>Last Donation</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="donors-table-body">
+                  <!-- Dynamic Row Insertion -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- FIND BLOOD VIEW -->
+        <section id="find-blood-view" class="view-section hidden">
+          <div class="find-blood-layout">
+            <div class="glass-card find-filter-card">
+              <h2>Search Blood Inventory</h2>
+              <form id="find-blood-form" class="find-form">
+                <div class="form-group">
+                  <label for="find-blood-type">Blood Group Required</label>
+                  <select id="find-blood-type" required>
+                    <option value="">Select blood type</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="find-location">Location / Radius</label>
+                  <input type="text" id="find-location" placeholder="e.g. Downtown, Central City">
+                </div>
+                <div class="form-group">
+                  <label for="find-urgency">Urgency</label>
+                  <select id="find-urgency">
+                    <option value="normal">Normal</option>
+                    <option value="urgent">Urgent (Within 24h)</option>
+                    <option value="critical">Critical (Immediate)</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i data-lucide="search"></i> Search Stock</button>
+              </form>
+
+              <!-- Compatibility Tip -->
+              <div class="compatibility-tip" id="compatibility-helper">
+                <h3>Blood Compatibility Guide</h3>
+                <p class="small-text">Select a blood type above to see compatible donor groups.</p>
+              </div>
+            </div>
+
+            <div class="find-results-container">
+              <div class="glass-card results-card">
+                <h2>Matching Stocks & Available Centers</h2>
+                <div class="results-list" id="find-blood-results">
+                  <div class="empty-state">
+                    <i data-lucide="droplet"></i>
+                    <p>Enter details on the left to query active blood inventories.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DONATE BLOOD VIEW -->
+        <section id="donate-blood-view" class="view-section hidden">
+          <div class="donate-layout">
+            <div class="glass-card donate-form-card">
+              <h2>Schedule a Donation</h2>
+              <form id="schedule-donation-form">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="donate-hospital">Select Donation Center</label>
+                    <select id="donate-hospital" required>
+                      <!-- Dynamic hospital listings -->
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="donate-date">Preferred Date</label>
+                    <input type="date" id="donate-date" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="donate-time">Preferred Time Slot</label>
+                    <select id="donate-time" required>
+                      <option value="09:00 - 11:00">Morning (09:00 - 11:00)</option>
+                      <option value="11:00 - 13:00">Mid-day (11:00 - 13:00)</option>
+                      <option value="13:00 - 15:00">Afternoon (13:00 - 15:00)</option>
+                      <option value="15:00 - 17:00">Late Afternoon (15:00 - 17:00)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="donate-units">Approx. Volume (Units)</label>
+                    <input type="number" id="donate-units" min="1" max="2" value="1" required>
+                  </div>
+                </div>
+
+                <!-- Eligibility Mini-Checklist -->
+                <div class="eligibility-checklist">
+                  <h3>Donation Eligibility Check</h3>
+                  <div class="checkbox-group">
+                    <label class="checkbox-container">
+                      <input type="checkbox" id="elig-weight" required>
+                      <span class="checkmark"></span>
+                      I weigh at least 50 kg (110 lbs).
+                    </label>
+                    <label class="checkbox-container">
+                      <input type="checkbox" id="elig-health" required>
+                      <span class="checkmark"></span>
+                      I am in good general health and feel well today.
+                    </label>
+                    <label class="checkbox-container">
+                      <input type="checkbox" id="elig-duration" required>
+                      <span class="checkmark"></span>
+                      It has been at least 56 days (8 weeks) since my last whole blood donation.
+                    </label>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"><i data-lucide="calendar"></i> Book Appointment</button>
+              </form>
+            </div>
+
+            <!-- Donation History & Badges -->
+            <div class="donate-info-col">
+              <div class="glass-card stats-sub-card">
+                <h2>My Donation Badges</h2>
+                <div class="badges-row" id="donor-badges-container">
+                  <!-- Badges rendered by JS -->
+                </div>
+              </div>
+
+              <div class="glass-card history-card">
+                <h2>Donation Log</h2>
+                <div class="history-list" id="donation-history-list">
+                  <!-- Donation history items -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOOD REQUESTS VIEW -->
+        <section id="blood-request-view" class="view-section hidden">
+          <div class="requests-top-bar">
+            <h2>Active Blood Requests</h2>
+            <button id="create-request-btn" class="btn btn-primary"><i data-lucide="plus"></i> New Blood Request</button>
+          </div>
+
+          <div class="requests-grid-container" id="requests-grid">
+            <!-- Dynamic request cards populated via JS -->
+          </div>
+        </section>
+
+        <!-- BLOOD STOCK VIEW -->
+        <section id="blood-stock-view" class="view-section hidden">
+          <div class="blood-stock-layout">
+            <div class="glass-card stock-chart-card">
+              <h2>Inventory Distribution (Total Units)</h2>
+              <div class="chart-container large-chart">
+                <canvas id="blood-stock-bar-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card stock-table-card">
+              <div class="card-header">
+                <h2>Detailed Inventory Log</h2>
+                <button id="update-stock-btn" class="btn btn-outline btn-sm"><i data-lucide="edit"></i> Update Inventory</button>
+              </div>
+              <div class="card-content table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Hospital / Blood Bank</th>
+                      <th>A+</th>
+                      <th>A-</th>
+                      <th>B+</th>
+                      <th>B-</th>
+                      <th>AB+</th>
+                      <th>AB-</th>
+                      <th>O+</th>
+                      <th>O-</th>
+                      <th>Last Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="blood-stock-table-body">
+                    <!-- Dynamic row inserts -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOSPITALS VIEW -->
+        <section id="hospitals-view" class="view-section hidden">
+          <div class="hospitals-layout">
+            <div class="glass-card hospitals-list-card">
+              <h2>Partner Clinics & Blood Banks</h2>
+              <div class="search-box mb-4">
+                <i data-lucide="search"></i>
+                <input type="text" id="hospital-search" placeholder="Search hospitals by name or city...">
+              </div>
+              <div class="hospital-listings" id="hospital-listings-container">
+                <!-- Loaded Dynamically -->
+              </div>
+            </div>
+
+            <div class="glass-card map-visual-card">
+              <h2>Hospital Navigator Map</h2>
+              <div class="map-wrapper">
+                <!-- Custom canvas map simulator -->
+                <canvas id="hospital-map-canvas"></canvas>
+                <div class="map-instructions">
+                  <p><i data-lucide="info"></i> Click a marker on the interactive radar grid to view details</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS VIEW -->
+        <section id="reports-view" class="view-section hidden">
+          <div class="reports-header-actions">
+            <h2>Red Pulse System Metrics</h2>
+            <button id="print-report-btn" class="btn btn-outline"><i data-lucide="printer"></i> Export PDF / Print</button>
+          </div>
+
+          <div class="reports-main-grid">
+            <div class="glass-card report-panel-card">
+              <h2>Monthly Metrics Fulfillment</h2>
+              <div class="chart-container">
+                <canvas id="report-fulfillment-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card report-panel-card">
+              <h2>Supply vs Demand Breakdown</h2>
+              <div class="chart-container">
+                <canvas id="report-supply-demand-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card reports-summary-card">
+            <h2>Detailed Summary Log</h2>
+            <div class="summary-stat-row">
+              <div class="summary-stat-box">
+                <span class="label">Fulfillment Rate</span>
+                <span class="value text-success" id="report-fulfillment-rate">88%</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="label">Average Response Time</span>
+                <span class="value text-info" id="report-response-time">1.8 Hours</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="label">Critical Shortages Resolved</span>
+                <span class="value text-warning" id="report-shortages-resolved">24</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="label">Active Donors (This Month)</span>
+                <span class="value" id="report-active-donors">142</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE VIEW -->
+        <section id="profile-view" class="view-section hidden">
+          <div class="profile-layout">
+            <div class="glass-card profile-details-card">
+              <div class="profile-header-meta">
+                <div class="profile-big-avatar" id="profile-avatar">U</div>
+                <div class="profile-title-group">
+                  <h2 id="profile-display-name">Username</h2>
+                  <span class="role-badge" id="profile-display-role">Donor</span>
+                </div>
+              </div>
+
+              <form id="profile-edit-form">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="profile-name">Full Name</label>
+                    <input type="text" id="profile-name" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-phone">Phone Number</label>
+                    <input type="text" id="profile-phone">
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-location">City / Location</label>
+                    <input type="text" id="profile-location">
+                  </div>
+                  <div class="form-group">
+                    <label for="profile-blood">Blood Group</label>
+                    <select id="profile-blood" disabled>
+                      <option value="">Not Specified</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                    </select>
+                    <small class="form-text text-muted">Blood group cannot be edited after validation.</small>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Changes</button>
+              </form>
+            </div>
+
+            <div class="glass-card database-settings-card">
+              <h2>Supabase Config Integration</h2>
+              <p class="small-text mb-4">Paste your project credentials to connect this interface directly to your live Supabase instance.</p>
+              <form id="supabase-config-form">
+                <div class="form-group">
+                  <label for="db-url">Supabase URL</label>
+                  <input type="text" id="db-url" placeholder="https://your-project.supabase.co">
+                </div>
+                <div class="form-group">
+                  <label for="db-anon-key">Supabase Anon Key</label>
+                  <input type="password" id="db-anon-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                </div>
+                <div class="button-row">
+                  <button type="submit" class="btn btn-outline"><i data-lucide="database"></i> Connect Supabase</button>
+                  <button type="button" id="db-disconnect" class="btn btn-text text-danger hidden">Disconnect</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABOUT VIEW -->
+        <section id="about-view" class="view-section hidden">
+          <div class="about-container">
+            <div class="glass-card about-header-card">
+              <div class="about-branding">
+                <div class="big-logo-icon"></div>
+                <h1>RED PULSE</h1>
+                <p class="tagline">Next-Generation Blood Supply & Donation Management System</p>
+              </div>
+            </div>
+
+            <div class="about-grid">
+              <div class="glass-card">
+                <h2>Our Mission</h2>
+                <p>Red Pulse is engineered to bridge the critical gap between blood donors, hospitals, and medical practitioners. By offering real-time stock notifications, intelligent compatibility routing, and seamless communication, we minimize critical dispatch times and save lives when every second counts.</p>
+                <div class="features-bullets">
+                  <div class="bullet-item">
+                    <i data-lucide="shield-check" class="text-success"></i>
+                    <span><strong>Decentralized Logs:</strong> Direct donor registration without friction or manual delays.</span>
+                  </div>
+                  <div class="bullet-item">
+                    <i data-lucide="activity" class="text-danger"></i>
+                    <span><strong>Live Inventories:</strong> Hospitals update stocks dynamically, ensuring dispatch efficiency.</span>
+                  </div>
+                  <div class="bullet-item">
+                    <i data-lucide="zap" class="text-warning"></i>
+                    <span><strong>Urgent Requests:</strong> Instant notifications for critical blood demands sent to matching donors.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card">
+                <h2>Blood Compatibility Grid</h2>
+                <div class="compatibility-table-wrapper">
+                  <table class="comp-table">
+                    <thead>
+                      <tr>
+                        <th>Blood Type</th>
+                        <th>Can Donate To</th>
+                        <th>Can Receive From</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>O-</strong></td>
+                        <td>Universal Donor (All)</td>
+                        <td>O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>O+</strong></td>
+                        <td>O+, A+, B+, AB+</td>
+                        <td>O+, O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>A-</strong></td>
+                        <td>A-, A+, AB-, AB+</td>
+                        <td>A-, O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>A+</strong></td>
+                        <td>A+, AB+</td>
+                        <td>A+, A-, O+, O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>B-</strong></td>
+                        <td>B-, B+, AB-, AB+</td>
+                        <td>B-, O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>B+</strong></td>
+                        <td>B+, AB+</td>
+                        <td>B+, B-, O+, O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>AB-</strong></td>
+                        <td>AB-, AB+</td>
+                        <td>AB-, A-, B-, O-</td>
+                      </tr>
+                      <tr>
+                        <td><strong>AB+</strong></td>
+                        <td>AB+ Only (Universal Recipient)</td>
+                        <td>Universal Recipient (All)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- AUTH LAYOUT (Visible when user logged out) -->
+  <div id="auth-container" class="auth-container">
+    <div class="auth-box glass-card">
+      <div class="auth-logo">
+        <div class="logo-icon animate-pulse"></div>
+        <h1>RED PULSE</h1>
+        <p class="tagline">Saving Lives, One Drop at a Time</p>
+      </div>
+
+      <!-- Tab Buttons for Sign In / Sign Up -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login">Sign In</button>
+        <button class="auth-tab" id="tab-register">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form-content">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="e.g. donor@redpulse.org" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        
+        <!-- Demo Accounts helper -->
+        <div class="demo-accounts-helper">
+          <h4>Quick Access Demo Logins:</h4>
+          <div class="demo-btn-group">
+            <button type="button" class="demo-acc-btn" data-role="donor">Donor Account</button>
+            <button type="button" class="demo-acc-btn" data-role="hospital">Hospital Account</button>
+            <button type="button" class="demo-acc-btn" data-role="doctor">Doctor/Admin Account</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form-content hidden">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" placeholder="john.doe@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Min. 6 characters" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-role">Role</label>
+            <select id="reg-role" required>
+              <option value="donor">Donor (No Admin Approval Needed)</option>
+              <option value="hospital">Hospital Representative</option>
+              <option value="doctor">Medical Doctor</option>
+            </select>
+          </div>
+          <div class="form-group" id="reg-blood-group-container">
+            <label for="reg-blood">Blood Group</label>
+            <select id="reg-blood" required>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-phone">Phone</label>
+            <input type="text" id="reg-phone" placeholder="+1 (555) 000-0000" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-location">City / Location</label>
+            <input type="text" id="reg-location" placeholder="e.g. Central City" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREATE REQUEST MODAL -->
+  <div class="modal-backdrop hidden" id="request-modal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2>Submit Blood Request</h2>
+        <button class="modal-close" id="close-request-modal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="blood-request-form">
+        <div class="form-group">
+          <label for="req-blood-type">Blood Group Required</label>
+          <select id="req-blood-type" required>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="req-units">Units Needed</label>
+          <input type="number" id="req-units" min="1" max="50" value="5" required>
+        </div>
+        <div class="form-group">
+          <label for="req-urgency">Urgency Level</label>
+          <select id="req-urgency" required>
+            <option value="normal">Normal</option>
+            <option value="urgent">Urgent (Within 24 Hours)</option>
+            <option value="critical">Critical (Immediate Dispatch)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="req-location">Destination Address/Hospital</label>
+          <input type="text" id="req-location" placeholder="e.g. St. Mary Memorial Hospital, Room 402" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Publish Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RESPOND TO REQUEST MODAL -->
+  <div class="modal-backdrop hidden" id="respond-modal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2>Fulfill Blood Request</h2>
+        <button class="modal-close" id="close-respond-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="request-details-panel mb-4">
+        <p><strong>Requester:</strong> <span id="resp-req-name">St. Mary</span></p>
+        <p><strong>Blood Group:</strong> <span class="pill pill-danger" id="resp-req-blood">O-</span></p>
+        <p><strong>Needed:</strong> <span id="resp-req-units">10 Units</span></p>
+        <p><strong>Location:</strong> <span id="resp-req-location">Downtown</span></p>
+      </div>
+      <form id="respond-request-form">
+        <input type="hidden" id="resp-request-id">
+        <div class="form-group">
+          <label for="resp-hosp-source">Fulfilling Center (Stock Source)</label>
+          <select id="resp-hosp-source" required>
+            <!-- Loaded dynamically based on hospitals where user has stock -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="resp-units">Units to Fulfill</label>
+          <input type="number" id="resp-units" min="1" value="1" required>
+          <small class="form-text text-muted" id="resp-avail-stock">Available stock: Calculating...</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Confirm Dispatch</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPDATE STOCK MODAL -->
+  <div class="modal-backdrop hidden" id="stock-modal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h2>Adjust Inventory</h2>
+        <button class="modal-close" id="close-stock-modal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="stock-adjust-form">
+        <div class="form-group">
+          <label for="stock-hosp-select">Select Hospital</label>
+          <select id="stock-hosp-select" required>
+            <!-- Loaded dynamically -->
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="stock-blood-select">Blood Group</label>
+            <select id="stock-blood-select" required>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="stock-units-value">Total Units In Stock</label>
+            <input type="number" id="stock-units-value" min="0" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Update Stock levels</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Main JavaScript -->
+  <script type="module" src="app.js"></script>
+  <script type="module" src="dp.js"></script>
+</body>
+</html>
